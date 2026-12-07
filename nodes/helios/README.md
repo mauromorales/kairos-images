@@ -39,6 +39,17 @@ points to the driver library in `/usr/libc/lib`: the device plugin looks for NVM
 lib folders under its driver root. `test-image.sh` checks both links, and that `/usr/sbin` is still the base
 image's real directory (a replaced one hides `modprobe` and breaks the CNI).
 
+**Kernel source.** `hadron-toolchain` has no package manager, so the kernel tarball is fetched and
+checked in a separate `kernel-source` stage (`ubuntu:24.04`, which has `gpg`) and handed to
+`modules-builder` as a plain file. It is checked against kernel.org's own OpenPGP signature, by the
+two fingerprints kernel.org publishes at <https://kernel.org/signature.html> (Linus Torvalds and Greg
+Kroah-Hartman, fetched by WKD), not a hash pinned to one kernel version: a hash pin fails the build at
+every kernel bump, while the two signing keys cover every release. The NVIDIA module source and the
+NVIDIA userspace driver archive stay pinned to one sha256 per version (`NVIDIA_MODULES_SHA256`,
+`NVIDIA_DRIVER_SHA256_AMD64`): neither carries a kernel.org-style signature, and the pin already fails
+open — a workflow run that overrides `nvidia_userspace_version` for the deliberate-mismatch test builds
+that version unverified, on purpose.
+
 The `Dockerfile` is adapted from the
 [`examples/add-packages/Dockerfile.nvidia`](https://github.com/kairos-io/hadron/blob/ce78a7c/examples/add-packages/Dockerfile.nvidia)
 example in kairos-io/hadron (commit `ce78a7c`). Changes from that example:

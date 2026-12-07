@@ -24,24 +24,50 @@ ARG TARGETARCH
 # KERNEL_ARCH uses Linux kernel naming (x86_64, arm64) rather than Docker's (amd64, arm64)
 ARG KERNEL_ARCH=x86_64
 
+# hadron-toolchain has no package manager, so the kernel source is fetched and verified in an
+# Ubuntu stage that has gpg, then handed to modules-builder as a plain file. This stage only
+# reads the toolchain's kernel-version file; it builds nothing.
+FROM ghcr.io/kairos-io/hadron-toolchain:${HADRON_VERSION} AS kernel-version
+
+FROM ubuntu:24.04 AS kernel-source
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gnupg curl ca-certificates xz-utils && \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=kernel-version /usr/share/kernel-misc/kernel-version /kernel-version
+WORKDIR /work
+# Verify the kernel source against kernel.org's own OpenPGP signature, not a per-version pinned
+# hash: a hash pin fails the build at every kernel bump (a person has to update it each time),
+# while kernel.org signs every release with the same two keys regardless of version.
+# Fingerprints from https://kernel.org/signature.html, fetched by WKD (kernel.org's TLS cert is
+# checked on the fetch, same as the kernel.org docs' own `gpg2 --locate-keys` example).
+ARG KERNEL_SIGNING_KEY_TORVALDS=ABAF11C65A2970B130ABE3C479BE3E4300411886
+ARG KERNEL_SIGNING_KEY_GREGKH=647F28654894E3BD457199BE38DBBDC86092693E
+RUN set -eux; \
+    kver=$(cat /kernel-version); \
+    curl -fL "https://cdn.kernel.org/pub/linux/kernel/v${kver%%.*}.x/linux-${kver}.tar.xz" -o "linux-${kver}.tar.xz"; \
+    curl -fL "https://www.kernel.org/pub/linux/kernel/v${kver%%.*}.x/linux-${kver}.tar.sign" -o "linux-${kver}.tar.sign"; \
+    gpg --batch --auto-key-locate wkd --locate-keys torvalds@kernel.org gregkh@kernel.org; \
+    for fpr in "$KERNEL_SIGNING_KEY_TORVALDS" "$KERNEL_SIGNING_KEY_GREGKH"; do \
+      gpg --list-keys --with-colons "$fpr" | grep -q "^fpr:::::::::${fpr}:" || { \
+        echo "kernel.org key $fpr did not come back from WKD with the pinned fingerprint" >&2; exit 1; \
+      }; \
+    done; \
+    status=$(xz -cd "linux-${kver}.tar.xz" | gpg --batch --status-fd 1 --verify "linux-${kver}.tar.sign" - 2>gpg.log) || { cat gpg.log >&2; exit 1; }; \
+    signer=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG/ {print $3}'); \
+    case " $KERNEL_SIGNING_KEY_TORVALDS $KERNEL_SIGNING_KEY_GREGKH " in \
+      *" $signer "*) echo "kernel source signed by trusted key $signer" ;; \
+      *) echo "kernel source signed by an untrusted key ($signer)" >&2; exit 1 ;; \
+    esac
+
 FROM ghcr.io/kairos-io/hadron-toolchain:${HADRON_VERSION} AS modules-builder
 ARG JOBS
 ARG TARGETARCH
 ARG KERNEL_ARCH
 WORKDIR /build
 # kernel version is stored under /usr/share/kernel-misc/kernel-version file
-# Pull kernel sources so we can build the modules
-# cdn.kernel.org stores the tarballs under vMAJOR.x, so derive that from the version
-# instead of hardcoding it, and let curl fail on the download rather than on the untar
-# Pinned checksum of the kernel source, from cdn.kernel.org sha256sums.asc. A kernel version
-# with no pinned value fails the build, so a toolchain bump cannot skip the check.
-ARG KERNEL_SHA256_VERSION=7.1.3
-ARG KERNEL_SHA256=be41c068e88f5242a19bccdbffbe077b18c47b45f627e2325504b4fab79dd1dc
-RUN kver=$(cat /usr/share/kernel-misc/kernel-version) && curl -fL https://cdn.kernel.org/pub/linux/kernel/v${kver%%.*}.x/linux-${kver}.tar.xz -o linux-${kver}.tar.xz && \
-    if [ "$kver" != "$KERNEL_SHA256_VERSION" ]; then \
-      echo "No pinned sha256 for kernel ${kver}. Update KERNEL_SHA256_VERSION and KERNEL_SHA256." >&2; exit 1; \
-    fi && \
-    echo "${KERNEL_SHA256}  linux-${kver}.tar.xz" | sha256sum -c -
+# The tarball itself came from the kernel-source stage, already checked against kernel.org's
+# OpenPGP signature there; nothing here re-downloads or re-verifies it.
+COPY --from=kernel-source /work/linux-*.tar.xz ./
 RUN kver=$(cat /usr/share/kernel-misc/kernel-version) && tar -xf linux-${kver}.tar.xz && mv linux-${kver} linux
 WORKDIR /build/linux
 RUN cp /usr/share/kernel-misc/kernel-config .config

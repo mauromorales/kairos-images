@@ -58,12 +58,15 @@ work, on any architecture.
 
 This node isn't wired into the shared `v*` release pipeline
 ([`release.yaml`](../../.github/workflows/release.yaml)) — it's too
-experimental to sit alongside the maintained nodes there. A release is a
-manual `workflow_dispatch` run of `build-kairos-riscv64.yaml` with a
-`release_version` input, not a tag push — see the workflow file for why.
-The run creates the GitHub Release as a draft. It stays unpublished until a person publishes it.
-Every `push`/`pull_request` touching this node also runs the build to
-validate changes, without publishing anything.
+experimental to sit alongside the maintained nodes there. A release is a push
+of the tag `riscv64-v<version>` (or a manual `workflow_dispatch` run of
+`build-kairos-riscv64.yaml` with a `release_version` input). The same tag
+releases the VisionFive 2 images. The run builds the image, boots it in QEMU,
+then publishes. The GitHub Release is created as a draft named
+`kairos-riscv64-v<version>`, and stays unpublished until a person publishes it.
+Every `push`/`pull_request` touching this node also builds and boots the image,
+without publishing anything. The whole pipeline is in
+[`docs/riscv64-release-pipeline.md`](../../docs/riscv64-release-pipeline.md).
 
 A release publishes two artifacts:
 
@@ -89,6 +92,13 @@ A release publishes two artifacts:
   worth linking someone to.
 
 ## Testing it
+
+CI runs [`test/qemu-boot.sh`](./test/qemu-boot.sh) on the raw image: it boots in
+QEMU `virt` with EDK2 and must reach a login prompt (the recovery system).
+Run it yourself with `nodes/kairos-riscv64/test/qemu-boot.sh <image.raw>`
+(needs `qemu-system-riscv64`, `qemu-img` and the EDK2 riscv64 firmware).
+
+By hand:
 
 Download the ISO from the release, boot it (`qemu-system-riscv64` or real
 riscv64 hardware — UEFI, `virt` machine type if emulated), and it should reach

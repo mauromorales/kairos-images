@@ -78,6 +78,10 @@ jobs:
             ${{ steps.tag.outputs.expires != '' && format('quay.expires-after={0}', steps.tag.outputs.expires) || '' }}
           tags: vega:ci
           load: true
+          # The kernel stage takes about an hour. mode=max keeps every stage, so a retry
+          # after a later failure does not build the kernel again.
+          cache-from: type=gha,scope=vega
+          cache-to: type=gha,mode=max,scope=vega
 
       - name: Check the image
         run: nodes/vega/test-image.sh vega:ci

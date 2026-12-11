@@ -1,0 +1,30 @@
+# Kairos Hadron for the NVIDIA Jetson AGX Thor (vega)
+
+A [Kairos](https://kairos.io) Hadron image for the Jetson AGX Thor developer kit, with the k0s
+flavor, so the node can join a k0s cluster as a worker.
+
+| | |
+|---|---|
+| Base | `ghcr.io/kairos-io/hadron:v0.5.1`, pinned by digest in `Dockerfile` |
+| Recipe | [`examples/add-packages/Dockerfile.Thor`](https://github.com/kairos-io/hadron/blob/43e069e/examples/add-packages/Dockerfile.Thor) at commit 43e069e, then `kairos-init --model nvidia-jetson-thor --provider k0s` |
+| L4T | r38.4 (the board's UEFI firmware is 38.4.0) |
+| k0s | `v1.36.4+k0s.0`, the version of the cluster it joins |
+| Image | `quay.io/mauromorales/vega` |
+
+**No firmware change.** The image matches the firmware that is on the board. It holds no UEFI
+capsule and no QSPI update script (`kairos-jetson-qspi-update`), so an install or an upgrade cannot
+flash the board. `test-image.sh` fails if either is present, and `test-image-negative.sh` proves the
+check can fail.
+
+**NVIDIA licence.** The NVIDIA userspace files are the unmodified files of the L4T r38.4 packages.
+The Tegra Software License Agreement is in the image at `/usr/share/licenses/nvidia-l4t/`. Clause
+1.1(d) of the Agreement allows distribution for use with an OSI-licensed kernel when the binaries
+are not modified and the Agreement goes with them. `test-image.sh` checks that the licence is there.
+
+**No Tailscale.** The image has no tailnet client on purpose.
+
+**Runtime.** `nvidia-runtime-oem.yaml` adds the containerd runtime handler `nvidia` to k0s, as the
+helios image does.
+
+**Build.** The workflow `build-vega.yaml` builds on an arm64 runner (the kernel build takes hours).
+On a pull request the image gets a tag that expires after 2 days.

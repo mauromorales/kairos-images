@@ -1,0 +1,104 @@
+name: 'Build Kairos Hadron Thor image (vega)'
+
+# Builds the Thor image on an arm64 runner, checks it with test-image.sh and
+# test-image-negative.sh, and pushes it to quay.io.
+# On push and pull request the tag expires after 2 days. On workflow_dispatch
+# with a tag, the image is durable.
+on:
+  push:
+    branches:
+      - 'main'
+    paths:
+      - 'nodes/vega/**'
+      - '.github/workflows/build-vega.yaml'
+  pull_request:
+    paths:
+      - 'nodes/vega/**'
+      - '.github/workflows/build-vega.yaml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Durable image tag, e.g. v0.5.1-l4t-r38.4-k0s-v1.36.4-r1. Leave empty for an expiring test tag.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vega-${{ github.event_name }}-${{ inputs.tag || github.ref }}
+
+env:
+  IMAGE: quay.io/mauromorales/vega
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Choose the tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "A durable tag can only be pushed from main." >&2; exit 1
+            fi
+            if [[ ! "$INPUT_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]]; then
+              echo "Bad tag." >&2; exit 1
+            fi
+            # Only a clear "not found" answer lets the push go on. Any other failure stops the run.
+            if out="$(docker manifest inspect "${IMAGE}:${INPUT_TAG}" 2>&1)"; then
+              echo "Tag ${INPUT_TAG} already exists. Pick a new one." >&2; exit 1
+            elif ! printf '%s' "$out" | grep -qi -E 'manifest unknown|no such manifest'; then
+              echo "Cannot tell if the tag exists: $out" >&2; exit 1
+            fi
+            echo "value=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+            echo "expires=" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=test-${HEAD_SHA::12}" >> "$GITHUB_OUTPUT"
+            echo "expires=2d" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: nodes/vega
+          build-args: |
+            JOBS=4
+          labels: |
+            ${{ steps.tag.outputs.expires != '' && format('quay.expires-after={0}', steps.tag.outputs.expires) || '' }}
+          tags: vega:ci
+          load: true
+
+      - name: Check the image
+        run: nodes/vega/test-image.sh vega:ci
+
+      - name: Check that the check fails on a bad image
+        run: nodes/vega/test-image-negative.sh vega:ci
+
+      # Pull requests from forks have no secrets, so they stop after the check.
+      - name: Login to Quay
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: docker/login-action@v4
+        with:
+          registry: quay.io
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+
+      - name: Push
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          TAG: ${{ steps.tag.outputs.value }}
+        run: |
+          docker tag vega:ci "${IMAGE}:${TAG}"
+          docker push "${IMAGE}:${TAG}"
+          echo "Pushed ${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"

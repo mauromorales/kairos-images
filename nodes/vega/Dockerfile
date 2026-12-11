@@ -230,6 +230,11 @@ COPY --from=extract /output/usr/lib /usr/lib
 COPY --from=extract /output/usr/bin /usr/bin
 COPY --from=extract /output/usr/sbin /usr/sbin
 COPY --from=extract /output/etc/ /etc/
+# In the Hadron base, /usr/lib/firmware is a link to /usr/local/lib/firmware (a path that is not
+# in the image), and /lib is a link to usr/lib. A COPY of lib/firmware onto that link fails with
+# "cannot copy to non-directory". The NVIDIA firmware has to be in the image, so the link becomes
+# a real directory first. The NVIDIA files go in as they are.
+RUN rm /usr/lib/firmware && mkdir /usr/lib/firmware
 COPY --from=extract /output/lib /lib
 COPY --from=extract /licence/ /usr/share/licenses/nvidia-l4t/
 

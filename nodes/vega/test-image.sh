@@ -44,6 +44,13 @@ else
   miss "etc/nv_tegra_release is missing or does not say R38 revision 4.0"
 fi
 
+# 2b. The NVIDIA firmware is in the image, in a real /usr/lib/firmware directory (not a link).
+if grep -q '^usr/lib/firmware/.' "$work/files.txt"; then
+  pass "usr/lib/firmware holds files: $(grep -c '^usr/lib/firmware/.' "$work/files.txt") paths"
+else
+  miss "usr/lib/firmware holds no files"
+fi
+
 # 3. The image cannot change the firmware: no QSPI update script, no capsule file anywhere.
 if grep -q 'kairos-jetson-qspi-update' "$work/files.txt"; then
   miss "the image holds kairos-jetson-qspi-update"

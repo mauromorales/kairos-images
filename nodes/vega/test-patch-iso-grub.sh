@@ -20,11 +20,21 @@ cp "$work/good.iso" "$work/good.orig"
 sha256sum "$work/good.iso" > "$work/good.iso.sha256.tmp"; mv "$work/good.iso.sha256.tmp" "$work/good.iso.sha256"
 "$here/patch-iso-grub.sh" "$work/good.iso" >/dev/null
 extract "$work/good.iso" "$work/out.cfg"
-grep -qF 'if true; then # vega' "$work/out.cfg" && echo "PASS  the condition is replaced"
-grep -qF 'set thor_options="pd_ignore_unused clk_ignore_unused"' "$work/out.cfg" && echo "PASS  the flags line is kept"
-! grep -qF '"${model}" = "Thor"' "$work/out.cfg" && echo "PASS  the SMBIOS match is gone"
-(cd "$work" && sha256sum -c good.iso.sha256 >/dev/null) && echo "PASS  the sha256 file matches the new ISO"
-"$here/patch-iso-grub.sh" "$work/good.iso" | grep -q 'already patched' && echo "PASS  a second run changes nothing"
+# Each check ends the script on failure: a failing command left of && does not stop `set -e`.
+ok() { echo "PASS  $1"; }
+bad() { echo "FAIL  $1" >&2; exit 1; }
+grep -qF 'if true; then # vega' "$work/out.cfg" || bad "the condition is not replaced"
+ok "the condition is replaced"
+grep -qF 'set thor_options="pd_ignore_unused clk_ignore_unused"' "$work/out.cfg" || bad "the flags line is gone"
+ok "the flags line is kept"
+if grep -qF '"${model}" = "Thor"' "$work/out.cfg"; then bad "the SMBIOS match is still there"; fi
+ok "the SMBIOS match is gone"
+(cd "$work" && sha256sum -c good.iso.sha256 >/dev/null) || bad "the sha256 file does not match the new ISO"
+ok "the sha256 file matches the new ISO"
+"$here/patch-iso-grub.sh" "$work/good.iso" | grep -q 'already patched' || bad "a second run changed the ISO"
+ok "a second run changes nothing"
+if grep -q '#[0-9]' "$work/out.cfg"; then bad "the patched grub.cfg holds a ticket number"; fi
+ok "the patched grub.cfg holds no ticket number"
 
 mk "$work/bad" 'menuentry "x" { true }'
 if "$here/patch-iso-grub.sh" "$work/bad.iso" 2>/dev/null; then

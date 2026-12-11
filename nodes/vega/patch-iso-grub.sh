@@ -2,9 +2,11 @@
 # Makes the live ISO set the Thor kernel flags on every boot.
 #
 # Why: the AuroraBoot live GRUB sets $thor_options (pd_ignore_unused clk_ignore_unused and the
-# console flags) only when SMBIOS type 4, string 5 says "Thor". The real board does not report
-# that string (seen 2026-12-11: no "Thor device detected" line, and the live system hung on the
-# Tegra clock lock). The ISO is Thor-only, so the condition is replaced by `if true`.
+# console flags) only when SMBIOS type 4, string 5 says "Thor". On the real board (seen
+# 2026-12-11) the stock condition did not set the flags and the live system hung on the Tegra
+# clock lock, although `smbios --type 4 --get-string 5` returns "Thor" at the GRUB prompt. The
+# cause is not known. Replacing the condition by `if true` fixed the boot. The ISO is Thor-only,
+# so the flags are safe to set on every boot.
 # The installed system does not use this file: it takes its flags from KAIROS_MODEL in the image.
 #
 # Usage: patch-iso-grub.sh <iso>   (edits in place, then rewrites <iso>.sha256 if it exists)
@@ -31,7 +33,7 @@ python3 -I - "$work/grub.cfg" "$needle" <<'PY'
 import sys
 path, needle = sys.argv[1], sys.argv[2]
 text = open(path).read()
-text = text.replace(needle, 'if true; then # vega: board does not report "Thor" over SMBIOS (#3421)', 1)
+text = text.replace(needle, 'if true; then # vega: the stock Thor condition did not set the flags on the real board', 1)
 open(path, "w").write(text)
 PY
 xorriso -indev "$iso" -outdev "$iso.new" -map "$work/grub.cfg" "$cfg" -boot_image any replay -padding 0 >/dev/null 2>&1

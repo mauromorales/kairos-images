@@ -24,7 +24,8 @@ RUN apk add --no-cache curl tar bzip2 patch
 WORKDIR /src
 RUN curl -fL \
     https://developer.download.nvidia.com/embedded/L4T/r38_Release_v4.0/source/public_sources.tbz2 \
-    -o /tmp/public_sources.tbz2
+    -o /tmp/public_sources.tbz2 \
+    && echo "6c8504c5e2d90b394ec223511ff892c4854ae615a955c166d3057a8d9abe54b6  /tmp/public_sources.tbz2" | sha256sum -c -
 RUN tar -xjf /tmp/public_sources.tbz2 --strip-components=2 \
       Linux_for_Tegra/source/kernel_src.tbz2 \
       Linux_for_Tegra/source/kernel_oot_modules_src.tbz2 \
@@ -36,26 +37,26 @@ RUN tar -xjf /tmp/public_sources.tbz2 --strip-components=2 \
 # display drivers → nvdisplay/ + unifiedgpudisp/.
 RUN for t in *.tbz2; do echo "extracting $t"; tar -xjf "$t"; done && rm *.tbz2
 
-# Patch time!
+# Patch time! The patches are pinned to one OE4T/meta-tegra commit and checked by sha256.
 # out of the box sources do not compile LMAO. So good luck. Thanks to the OE4T team for their work, becuase otherwise wow.
 # patch makefile
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0001-Makefile-update-for-OE-builds.patch .
+ADD --checksum=sha256:25f419ea92a095b85b79e9b54a067a97ee3c8cf2a35e412452a06b3cc9732eda https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0001-Makefile-update-for-OE-builds.patch .
 RUN for p in *.patch; do echo "applying $p"; patch -p1 < "$p"; done && rm *.patch
 # Now patch nvidia-oot
 WORKDIR /src/nvidia-oot
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0002-Fix-build-warning-on-rtl8852ce-driver.patch .
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0003-conftest-work-around-stringify-issue-with-__assign_s.patch .
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0004-tegra_virt_storage-fix-build-error-for-Linux-v6.18.patch .
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0005-ASoC-tegra-virt-alt-fix-build-error-with-Linux-v6.18.patch .
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0006-ASoC-Fix-compression-build-failures-with-Linux-v6.18.patch .
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0007-bluetooth-fix-build-issues-with-Linux-v6.18.patch .
+ADD --checksum=sha256:ab3f26173b3f53343bd299aec476693b9ee658987f7219cdd2bb915f2784d3b3 https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0002-Fix-build-warning-on-rtl8852ce-driver.patch .
+ADD --checksum=sha256:0f80586a90003adfd1885680382e9426c9659a0637e21a47aa71f9d670c40208 https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0003-conftest-work-around-stringify-issue-with-__assign_s.patch .
+ADD --checksum=sha256:d2a4875f9a3e282de1a8a4f4fa7394554073f3301ef3289b299858e9a4d9e0f3 https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0004-tegra_virt_storage-fix-build-error-for-Linux-v6.18.patch .
+ADD --checksum=sha256:5f47d4ce5e737e292576811d4e40887250e88e24f5be586a5a0193ee9daf24f2 https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0005-ASoC-tegra-virt-alt-fix-build-error-with-Linux-v6.18.patch .
+ADD --checksum=sha256:45442e0caab592c1dfcd066c28bacb4863feb3c1807449453d2e4b97af2def0e https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0006-ASoC-Fix-compression-build-failures-with-Linux-v6.18.patch .
+ADD --checksum=sha256:16f77e6da85eaab90abeb2e99de58661953ecabf2b983350013c23c496b4499f https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0007-bluetooth-fix-build-issues-with-Linux-v6.18.patch .
 RUN for p in *.patch; do echo "applying $p"; patch -p1 < "$p"; done && rm *.patch
 # Then patch unifiedgpudisp
 WORKDIR /src/unifiedgpudisp
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0008-Fix-unifiedgpudisp-modules-builds.patch .
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0009-Fix-unifiedgpudisp-conftest-gcc-14-compatibility-iss.patch .
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0010-Fix-pfn_t-references-for-Linux-6.17-compatibility.patch .
-ADD https://raw.githubusercontent.com/OE4T/meta-tegra/refs/heads/master-l4t-r38.4.x/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0011-Fix-drm-fb-builds-for-Linux-6.17.patch .
+ADD --checksum=sha256:0b89f760cfd0b0ac7cf865b4928c8c1705a15df2fdb030830a3fe1af36a19e9f https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0008-Fix-unifiedgpudisp-modules-builds.patch .
+ADD --checksum=sha256:56ce0edb8473d363944e463b280b69b0ff10761362c9d46ba6804c2d6981d4de https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0009-Fix-unifiedgpudisp-conftest-gcc-14-compatibility-iss.patch .
+ADD --checksum=sha256:7540e7ebd0eff17d85bdd2243d31ae263301e319a83bda12c65a0746f88c901b https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0010-Fix-pfn_t-references-for-Linux-6.17-compatibility.patch .
+ADD --checksum=sha256:f902e9efd62b6d0a45a532530ce0c08e7effca35c93170186742aba1bc1f43e0 https://raw.githubusercontent.com/OE4T/meta-tegra/299d508a0f92799ac85d5e440a50686c9a4ba253/recipes-kernel/nvidia-kernel-oot/nvidia-kernel-oot/0011-Fix-drm-fb-builds-for-Linux-6.17.patch .
 RUN for p in *.patch; do echo "applying $p"; patch -p1 < "$p"; done && rm *.patch
 WORKDIR /src
 

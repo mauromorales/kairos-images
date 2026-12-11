@@ -8,7 +8,8 @@ name: "vega nvidia runtime for containerd"
 #
 # The runtime runs in "jit-cdi" mode: for a container that asks for the GPU (the device plugin pod
 # sets NVIDIA_VISIBLE_DEVICES=all) it builds a CDI spec on the spot and hands it to runc. The legacy
-# mode would need the prestart hook and libnvidia-container, which this image does not ship. The
+# mode would need the prestart hook; the image carries libnvidia-container (the Dockerfile
+# downloads it), but jit-cdi is the mode this node uses. The
 # runtime must be told where runc is, because k0s keeps it in /var/lib/k0s/bin, outside the PATH.
 # The path is the default k0s data directory; a node with another --data-dir needs another path.
 stages:

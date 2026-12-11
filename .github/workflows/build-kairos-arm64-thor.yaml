@@ -145,25 +145,15 @@ jobs:
           test -s output/kairos-arm64-thor.iso
           echo "ISO built from ${IMAGE_REF}" >> "$GITHUB_STEP_SUMMARY"
 
-      # The board does not report "Thor" over SMBIOS, so the stock live GRUB never sets the clock
-      # flags and the live system hangs on the Tegra clock lock. See nodes/vega/patch-iso-grub.sh.
+      # On the real board the stock live GRUB did not set the clock flags and the live system hung
+      # on the Tegra clock lock. The cause is not known; `if true` fixed it. See
+      # nodes/vega/patch-iso-grub.sh.
       - name: Set the Thor flags in the live GRUB
         run: |
           sudo apt-get install -y xorriso
           nodes/vega/test-patch-iso-grub.sh
           nodes/vega/patch-iso-grub.sh output/kairos-arm64-thor.iso
           (cd output && sha256sum -c kairos-arm64-thor.iso.sha256)
-
-      # Kept for 7 days so a person can write it to a USB stick.
-      - name: Keep the ISO
-        uses: actions/upload-artifact@v4
-        with:
-          name: kairos-arm64-thor-iso
-          path: |
-            output/kairos-arm64-thor.iso
-            output/kairos-arm64-thor.iso.sha256
-          retention-days: 7
-          compression-level: 0
 
       - name: Boot the ISO in a VM
         run: nodes/vega/boot-iso-vm.sh output/kairos-arm64-thor.iso
@@ -181,3 +171,15 @@ jobs:
             exit 1
           fi
           echo "PASS: boot-iso-vm.sh fails on a blank disk"
+
+      # Kept for 7 days so a person can write it to a USB stick. Last step: an ISO that fails a
+      # boot check is not kept.
+      - name: Keep the ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: kairos-arm64-thor-iso
+          path: |
+            output/kairos-arm64-thor.iso
+            output/kairos-arm64-thor.iso.sha256
+          retention-days: 7
+          compression-level: 0

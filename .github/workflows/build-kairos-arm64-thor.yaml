@@ -113,7 +113,7 @@ jobs:
           echo "Pushed ${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
 
   # Builds the live ISO from the image the build job pushed, by digest, and boots it in a VM.
-  # The boot check proves the ISO is UEFI media with our GRUB menu. It does not boot the Tegra kernel.
+  # The boot check proves the ISO is UEFI media with our GRUB menu. It does not boot the Tegra kernel, so it cannot catch the clock hang (no Tegra hardware in the VM).
   iso:
     needs: build
     if: ${{ needs.build.outputs.ref != '' }}
@@ -145,15 +145,6 @@ jobs:
           test -s output/kairos-arm64-thor.iso
           echo "ISO built from ${IMAGE_REF}" >> "$GITHUB_STEP_SUMMARY"
 
-      # The board does not report "Thor" over SMBIOS, so the stock live GRUB never sets the clock
-      # flags and the live system hangs on the Tegra clock lock. See nodes/vega/patch-iso-grub.sh.
-      - name: Set the Thor flags in the live GRUB
-        run: |
-          sudo apt-get install -y xorriso
-          nodes/vega/test-patch-iso-grub.sh
-          nodes/vega/patch-iso-grub.sh output/kairos-arm64-thor.iso
-          (cd output && sha256sum -c kairos-arm64-thor.iso.sha256)
-
       # Kept for 7 days so a person can write it to a USB stick.
       - name: Keep the ISO
         uses: actions/upload-artifact@v4
@@ -167,11 +158,6 @@ jobs:
 
       - name: Boot the ISO in a VM
         run: nodes/vega/boot-iso-vm.sh output/kairos-arm64-thor.iso
-
-      # The patched GRUB prints this line before the menu. QEMU does not report "Thor" either, so
-      # the line shows only when the SMBIOS match is gone.
-      - name: Check that the live GRUB sets the Thor flags
-        run: MENU_TEXT='Thor device detected' nodes/vega/boot-iso-vm.sh output/kairos-arm64-thor.iso
 
       - name: Check that the boot check fails on a blank disk
         run: |

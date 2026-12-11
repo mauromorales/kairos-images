@@ -256,11 +256,13 @@ RUN systemctl disable nv-graphics.service && rm /etc/systemd/system/nv-graphics.
 
 # ── 7. Kairos ────────────────────────────────────────────────────────────────
 # The Kairos docs' Thor flow: kairos-init with --model nvidia-jetson-thor. The provider is k0s at
-# the version of the cluster it joins. No L4T_VERSION: the model pins the matching L4T release (r38.4).
+# the version of the cluster it joins. No L4T_VERSION: kairos-init v0.16.2 pins L4T r38.4 for this model. Do not move to v0.16.3 or newer:
+# they pin L4T 39.2, add the QSPI firmware update script, and copy display configs (from
+# /opt/nvidia/nv-disp-module-configs) that the r38.4 packages do not ship, so the build fails.
 FROM hadron-extension AS kairos
 ARG VERSION=0.1.0
 ARG K0S_VERSION=v1.36.4+k0s.0
-RUN --mount=type=bind,from=quay.io/kairos/kairos-init@sha256:7f35a5025559ac2f1f5f52e89e52a91f67b783ef03ff1c1ac06a690a482e805d,src=/kairos-init,dst=/kairos-init \
+RUN --mount=type=bind,from=quay.io/kairos/kairos-init@sha256:0777266d25e31b653deaaaa084d4e27d98f7a55e82e42f0648e2ba9c756b8664,src=/kairos-init,dst=/kairos-init \
     /kairos-init --version "${VERSION}" --model nvidia-jetson-thor \
       --provider k0s --provider-k0s-version "${K0S_VERSION}"
 # k0s reads every *.toml in /etc/k0s/containerd.d: the "nvidia" runtime handler. Same file as

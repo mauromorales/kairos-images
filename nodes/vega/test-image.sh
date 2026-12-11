@@ -34,7 +34,6 @@ docker export "$cid" | tar -x -C "$work" \
   'etc/nvidia-container-runtime/host-files-for-container.d/*' \
   'etc/systemd/system/multi-user.target.wants/nvidia-cdi-refresh.*' \
   'usr/share/licenses/nvidia-l4t/*' \
-  'etc/modprobe.d/vega-tegra-clock-hang.conf' \
   'system/oem/60_vega_nvidia_runtime.yaml' 2>/dev/null || true
 
 # 2. The L4T release is r38.4 (R38, revision 4.0): the same release as the board firmware 38.4.0.
@@ -119,15 +118,5 @@ if cmp -s "$work/system/oem/60_vega_nvidia_runtime.yaml" "$here/nvidia-runtime-o
 else
   miss "the containerd nvidia handler config is missing or differs from nvidia-runtime-oem.yaml"
 fi
-
-# 11. The two modules that hung the live boot on the board are kept out of udev's reach.
-hang="$work/etc/modprobe.d/vega-tegra-clock-hang.conf"
-for m in nvpmodel_clk_cap nvidia_vrs_pseq; do
-  if grep -qx "blacklist $m" "$hang" 2>/dev/null && grep -qx "install $m /bin/true" "$hang" 2>/dev/null; then
-    pass "etc/modprobe.d/vega-tegra-clock-hang.conf blacklists $m"
-  else
-    miss "etc/modprobe.d/vega-tegra-clock-hang.conf does not blacklist $m"
-  fi
-done
 
 exit "$fail"

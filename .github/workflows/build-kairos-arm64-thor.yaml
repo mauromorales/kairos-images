@@ -35,6 +35,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 240
+    outputs:
+      ref: ${{ steps.push.outputs.ref }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -99,10 +101,58 @@ jobs:
           password: ${{ secrets.REGISTRY_PASSWORD }}
 
       - name: Push
+        id: push
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         env:
           TAG: ${{ steps.tag.outputs.value }}
         run: |
           docker tag vega:ci "${IMAGE}:${TAG}"
           docker push "${IMAGE}:${TAG}"
+          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "${IMAGE}:${TAG}")"
+          echo "ref=${digest}" >> "$GITHUB_OUTPUT"
           echo "Pushed ${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
+
+  # Builds the live ISO from the image the build job pushed, by digest, and boots it in a VM.
+  # The boot check proves the ISO is UEFI media with our GRUB menu. It does not boot the Tegra kernel.
+  iso:
+    needs: build
+    if: ${{ needs.build.outputs.ref != '' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    env:
+      # AuroraBoot v0.31.0 (arm64); Thor support needs v0.20.0 or newer.
+      AURORABOOT: quay.io/kairos/auroraboot@sha256:f17ac27879da70ff1154ce59d6f2a4098f2a00dbf340d670f4c9e135355bf24a
+      IMAGE_REF: ${{ needs.build.outputs.ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install QEMU and the aarch64 UEFI firmware
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-arm qemu-efi-aarch64
+
+      - name: Pull the image by digest
+        run: docker pull "$IMAGE_REF"
+
+      - name: Build the ISO
+        run: |
+          mkdir -p output
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/output:/output" \
+            "$AURORABOOT" build-iso --output /output --override-name kairos-arm64-thor "docker:${IMAGE_REF}"
+          sudo chown -R "$(id -u):$(id -g)" output
+          ls -l output
+          test -s output/kairos-arm64-thor.iso
+          echo "ISO built from ${IMAGE_REF}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Boot the ISO in a VM
+        run: nodes/vega/boot-iso-vm.sh output/kairos-arm64-thor.iso
+
+      - name: Check that the boot check fails on a blank disk
+        run: |
+          truncate -s 64M output/blank.iso
+          if TIMEOUT=60 nodes/vega/boot-iso-vm.sh output/blank.iso; then
+            echo "boot-iso-vm.sh passed on a blank disk" >&2
+            exit 1
+          fi
+          echo "PASS: boot-iso-vm.sh fails on a blank disk"

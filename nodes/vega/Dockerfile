@@ -251,12 +251,6 @@ RUN printf 'options nvidia NVreg_TegraGpuPgMask=-1\noptions nvidia-drm modeset=1
 RUN echo "options nv-gpu-static-pg gpu_pg_mask_param=4294967295" > /etc/modprobe.d/nv-gpu-static-pg.conf
 RUN echo "blacklist nouveau" > /etc/modprobe.d/blacklist-nouveau.conf
 RUN printf 'blacklist tegradisp_nvkms\nblacklist tegradisp_rm\nblacklist nvmap\n' > /etc/modprobe.d/denylist-oot-modules.conf
-# On the real board the live system hung: udev loaded nvpmodel_clk_cap and nvidia_vrs_pseq, and both
-# blocked on the Tegra clock lock while the BPMP stopped answering (photo from the board, 2026-12-11).
-# A hand-edited boot with modprobe.blacklist=nvpmodel_clk_cap,nvidia_vrs_pseq reached the installer.
-# "blacklist" stops the udev alias load; "install ... /bin/true" also stops a dependency or explicit load.
-# Which of the two is the cause is not proven yet. nvidia_vrs_pseq may be needed for power off.
-RUN printf 'blacklist nvpmodel_clk_cap\ninstall nvpmodel_clk_cap /bin/true\nblacklist nvidia_vrs_pseq\ninstall nvidia_vrs_pseq /bin/true\n' > /etc/modprobe.d/vega-tegra-clock-hang.conf
 # Remove nv-graphics.service (For weston and such, not needed in our case)
 RUN systemctl disable nv-graphics.service && rm /etc/systemd/system/nv-graphics.service
 

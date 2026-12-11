@@ -9,7 +9,7 @@ flavor, so the node can join a k0s cluster as a worker.
 | Recipe | [`examples/add-packages/Dockerfile.Thor`](https://github.com/kairos-io/hadron/blob/43e069e/examples/add-packages/Dockerfile.Thor) at commit 43e069e, then `kairos-init --model nvidia-jetson-thor --provider k0s` |
 | L4T | r38.4 (the board's UEFI firmware is 38.4.0) |
 | k0s | `v1.36.4+k0s.0`, the version of the cluster it joins |
-| Image | `quay.io/mauromorales/vega` |
+| Image | `quay.io/mauromorales/kairos-arm64-thor` |
 
 **No firmware change.** The image matches the firmware that is on the board. It holds no UEFI
 capsule and no QSPI update script (`kairos-jetson-qspi-update`), so an install or an upgrade cannot
@@ -26,5 +26,5 @@ are not modified and the Agreement goes with them. `test-image.sh` checks that t
 **Runtime.** `nvidia-runtime-oem.yaml` adds the containerd runtime handler `nvidia` to k0s, as the
 helios image does.
 
-**Build.** The workflow `build-vega.yaml` builds on an arm64 runner (the kernel build takes hours).
+**Build.** The workflow `build-kairos-arm64-thor.yaml` builds on an arm64 runner (the kernel build takes hours).
 On a pull request the image gets a tag that expires after 2 days.

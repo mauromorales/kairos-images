@@ -1,4 +1,4 @@
-name: 'Build Kairos Hadron Thor image (vega)'
+name: 'Build Kairos Hadron Thor image (kairos-arm64-thor)'
 
 # Builds the Thor image on an arm64 runner, checks it with test-image.sh and
 # test-image-negative.sh, and pushes it to quay.io.
@@ -10,11 +10,11 @@ on:
       - 'main'
     paths:
       - 'nodes/vega/**'
-      - '.github/workflows/build-vega.yaml'
+      - '.github/workflows/build-kairos-arm64-thor.yaml'
   pull_request:
     paths:
       - 'nodes/vega/**'
-      - '.github/workflows/build-vega.yaml'
+      - '.github/workflows/build-kairos-arm64-thor.yaml'
   workflow_dispatch:
     inputs:
       tag:
@@ -29,7 +29,7 @@ concurrency:
   group: vega-${{ github.event_name }}-${{ inputs.tag || github.ref }}
 
 env:
-  IMAGE: quay.io/mauromorales/vega
+  IMAGE: quay.io/mauromorales/kairos-arm64-thor
 
 jobs:
   build:

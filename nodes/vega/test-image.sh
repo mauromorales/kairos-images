@@ -34,6 +34,7 @@ docker export "$cid" | tar -x -C "$work" \
   'etc/nvidia-container-runtime/host-files-for-container.d/*' \
   'etc/systemd/system/multi-user.target.wants/nvidia-cdi-refresh.*' \
   'usr/share/licenses/nvidia-l4t/*' \
+  'usr/lib/aarch64-linux-gnu/nvidia/*' 'usr/sbin/nvidia-smi' \
   'system/oem/60_vega_nvidia_runtime.yaml' 2>/dev/null || true
 
 # 2. The L4T release is r38.4 (R38, revision 4.0): the same release as the board firmware 38.4.0.
@@ -117,6 +118,17 @@ if cmp -s "$work/system/oem/60_vega_nvidia_runtime.yaml" "$here/nvidia-runtime-o
   pass "the containerd nvidia handler config in the image matches nvidia-runtime-oem.yaml"
 else
   miss "the containerd nvidia handler config is missing or differs from nvidia-runtime-oem.yaml"
+fi
+
+# 11. The NVIDIA binaries are the unmodified files of the L4T r38.4.0 packages (clause 1.1(d)).
+# nvidia-l4t-files.sha256 lists the SHA-256 of each regular file of nvidia-l4t-core, -cuda and
+# -nvml as the .deb files hold it. A file that is missing, or that differs, fails.
+grep -v '^#' "$here/nvidia-l4t-files.sha256" > "$work/nvidia.sums"
+nsums="$(wc -l < "$work/nvidia.sums")"
+if [ "$nsums" -ge 30 ] && (cd "$work" && sha256sum --quiet -c nvidia.sums > "$work/nvidia.out" 2>&1); then
+  pass "$nsums NVIDIA files in the image are identical to the files of the L4T r38.4.0 packages"
+else
+  miss "NVIDIA files in the image differ from the L4T r38.4.0 packages ($nsums listed): $(head -n 3 "$work/nvidia.out" 2>/dev/null | tr '\n' ' ')"
 fi
 
 exit "$fail"

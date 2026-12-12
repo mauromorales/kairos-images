@@ -1,0 +1,40 @@
+# SHA-256 of the regular files of the NVIDIA L4T r38.4.0 packages nvidia-l4t-core, -cuda and -nvml (38.4.0-20251230160601),
+# as the .deb files hold them (the .deb files match the SHA256 lines of repo.download.nvidia.com/jetson/som r38.4 Packages).
+# test-image.sh checks that the image holds each file unmodified (clause 1.1(d) of the Tegra Software License Agreement).
+32eac54fc0298ca1012193df5ade4265cb1ac0a3f983e6764c0c0bb8be510644  usr/lib/aarch64-linux-gnu/nvidia/libcuda_instrumentation.so
+15d310fa78dffd5f0df9f912f298b58291888bea7125fe69820e1c1456c7ffdd  usr/lib/aarch64-linux-gnu/nvidia/libcuda.so.1.1
+a682771947e1429c8cfa72468b84234fe33a341ce3f1fb52ec4327d56bf79980  usr/lib/aarch64-linux-gnu/nvidia/libdrm.so.2
+2a4cee37c643c250f810b3ec10489ff27729d58c8baaf8c9311a207e20d98e89  usr/lib/aarch64-linux-gnu/nvidia/libjetsonpower.so
+4a8d614ded9a4dfe384e7156a25ddf984fb34fd5b7ce205378e5deff624bdaf7  usr/lib/aarch64-linux-gnu/nvidia/libnvcolorutil.so
+55ad9b85ae7e0ea82dd37d140ef9719df08b4be70d8973143519824766ad42ac  usr/lib/aarch64-linux-gnu/nvidia/libnvcucompat.so
+e6239d4776312337a7f3ca4564efbb3aebbb23e55117d077aa10f8cd97dfc17d  usr/lib/aarch64-linux-gnu/nvidia/libnvcudla.so
+a13e202c23d888183d2efff1d4044ca9617db8a9bd51aa93700f685357eda4d3  usr/lib/aarch64-linux-gnu/nvidia/libnvcuextend.so
+aef40ea44a577af54e9044d7d7470ae694af95d8b1079ca63a366fc34cef2386  usr/lib/aarch64-linux-gnu/nvidia/libnvdc.so
+f5df2d3bececa2eeed0f8bbada45987b2d0532e718b0ee15b6761ba052c849f8  usr/lib/aarch64-linux-gnu/nvidia/libnvddk_2d_v2.so
+5532145cbb0db97a1d696898989c7b9d929d9fe2baf3c55d488c3625bd14ad0d  usr/lib/aarch64-linux-gnu/nvidia/libnvddk_vic.so
+f38f83681951ff735a9edf759f5fa8586830f9d67166f212192773eb30f95cbe  usr/lib/aarch64-linux-gnu/nvidia/libnvdla_runtime.so
+e291007319bf82bfcae35c49799adfad6db0caf1be0621eed6646b1bff7d3af7  usr/lib/aarch64-linux-gnu/nvidia/libnvfnet.so
+e2ef948fbc703ac1f27f733d73bd53e2aaba7ac72ffecc1e827b8f80947e9fc6  usr/lib/aarch64-linux-gnu/nvidia/libnvfnetstoredefog.so
+28b7471e0504507fd0aba1e251af738c052dc4f7aea35389685b4b40c74b401c  usr/lib/aarch64-linux-gnu/nvidia/libnvfnetstorehdfx.so
+0fec9cd1a6b56d42b7e1d7249e4d46d03ae3cab6187d20fdb0189a1c652bced2  usr/lib/aarch64-linux-gnu/nvidia/libnvidia-ml.so.1
+e6ead0a5689120a1a241adb2a076f041eb50a09f7affae03716cbc7cdca9864d  usr/lib/aarch64-linux-gnu/nvidia/libnvidia-rmapi-tegra.so.580.00
+93daf50d84a3f67aa5e34e27da626edc9ef28719cd067e4d286bfc1a4701bf26  usr/lib/aarch64-linux-gnu/nvidia/libnvidia-tls.so.580.00
+2b1d55c4a05b21e4c8e7d48ee849496d81e9b8a21535896acd940a7317b35877  usr/lib/aarch64-linux-gnu/nvidia/libnvimp.so
+42c2e14c08b8e8a5bdbff689d8e2c8e0d42e615350b26c9e0c8b1063b35dff90  usr/lib/aarch64-linux-gnu/nvidia/libnvisp_utils.so
+7f5da1bb1d410883ef08cff61249c2c22a28931c0b7bea3091861fb77f949a1b  usr/lib/aarch64-linux-gnu/nvidia/libnvll.so
+169991ccb743ce3fbe1776ceab525108d3572a221c0420cbf6c35c4e459771a6  usr/lib/aarch64-linux-gnu/nvidia/libnvos.so
+90c85deff1e4d8bb4bd8b7b9a605cadb4043b87014e6ca71617c1ed5a94d8283  usr/lib/aarch64-linux-gnu/nvidia/libnvplayfair.so
+0e73505a4026882abcedc7d17edcd830fca30cc2fd085f2f8ec07879d1395139  usr/lib/aarch64-linux-gnu/nvidia/libnvpva_algorithms.so
+8d26e1ab62758e418c859d518f790d51fc169be876c10091ae9256861118f61e  usr/lib/aarch64-linux-gnu/nvidia/libnvpva.so
+613ab56606bf77d9c6af32977d6c78d3de816161fd5c412df1fd1d02302078cf  usr/lib/aarch64-linux-gnu/nvidia/libnvrm_chip.so
+41d6a1ea1e095fd61a347003166e663dbc3cb8c16ef5eaed3a723974474ebfb1  usr/lib/aarch64-linux-gnu/nvidia/libnvrm_gpu.so
+0abe874cede07dfcbdbc4c1a166009f6d6faa6d26ff4b35cb6f36fabd2853b49  usr/lib/aarch64-linux-gnu/nvidia/libnvrm_host1x.so
+f2cd1c2fd5cf059b04fac4909bcf03e49829cb472c2c58ffbce7ccea7a1301db  usr/lib/aarch64-linux-gnu/nvidia/libnvrm_mem.so
+d5db10bfe80476f8207b9a6593ffc95e748c7f82c14a6289b96dc01a497a7256  usr/lib/aarch64-linux-gnu/nvidia/libnvrm_stream.so
+7eee5026d7a25d15d10af230e4f73689e0769a7347cdea38063cf812aa7c672c  usr/lib/aarch64-linux-gnu/nvidia/libnvrm_surface.so
+1c41ae157d6dadf0aff485973109ea833fcfa43bc09f283d8c51863bb3663b5c  usr/lib/aarch64-linux-gnu/nvidia/libnvrm_sync.so
+73554caa5e451ee8b3d36b9ba668f0f9a338bbb3983a43f458f7d06df47a99c0  usr/lib/aarch64-linux-gnu/nvidia/libnvsciipc.so
+958e9105af5a35ad9ca3d8c9fbdf14dcbbd89a672cfcd6831de22c1a59194518  usr/lib/aarch64-linux-gnu/nvidia/libnvsocsys.so
+5a7b9ac30c94383468ec78b2001bef10eb4b7931e450d59635bdca091e8da63e  usr/lib/aarch64-linux-gnu/nvidia/libnvtegrahv.so
+16d35ef7d477446bdb6a9682a465753406a14272aab3cce8129f016b0629c440  usr/lib/aarch64-linux-gnu/nvidia/libnvvic.so
+7ba514a82a6256375c1909f2c0e248cde65205b6ae1d36d11eaa03d7e1d5ea02  usr/sbin/nvidia-smi

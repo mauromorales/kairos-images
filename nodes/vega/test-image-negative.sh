@@ -23,6 +23,8 @@ negative() {
     exit 1
   fi
   echo "PASS  test-image.sh fails on an image that holds $name"
+  # Every run uses one tag. Remove the image now, or the next build leaves it dangling.
+  docker rmi -f "$tag" >/dev/null
 }
 negative "the QSPI update script only" 'touch /usr/sbin/kairos-jetson-qspi-update' 'the image holds kairos-jetson-qspi-update'
 negative "a capsule file only" 'touch /boot/TEGRA.Cap' 'the image holds a capsule file'

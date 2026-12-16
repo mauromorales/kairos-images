@@ -122,7 +122,8 @@ fi
 
 # 11. The NVIDIA binaries are the unmodified files of the L4T r38.4.0 packages (clause 1.1(d)).
 # nvidia-l4t-files.sha256 lists the SHA-256 of each regular file of nvidia-l4t-core, -cuda and
-# -nvml as the .deb files hold it. A file that is missing, or that differs, fails.
+# -nvml as the .deb files hold it, plus libnvidia-ptxjitcompiler from nvidia-l4t-3d-core. A file
+# that is missing, or that differs, fails.
 grep -v '^#' "$here/nvidia-l4t-files.sha256" > "$work/nvidia.sums"
 nsums="$(wc -l < "$work/nvidia.sums")"
 if [ "$nsums" -ge 30 ] && (cd "$work" && sha256sum --quiet -c nvidia.sums > "$work/nvidia.out" 2>&1); then

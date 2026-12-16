@@ -179,6 +179,13 @@ RUN apt-get download \
       nvidia-container-toolkit-base nvidia-container-toolkit \
       libnvidia-container-tools libnvidia-container1
 RUN mkdir -p /output && for deb in *.deb; do dpkg-deb -x "$deb" /output; done
+# The CUDA PTX compiler library ships in nvidia-l4t-3d-core, which is otherwise
+# graphics files. Without it, some CUDA kernels (Conv3d, LSTM, FFT) fail. Take only that file.
+# It goes in here, before the .so.1 links and ldconfig.
+RUN apt-get download nvidia-l4t-3d-core=38.4.0-20251230160601 && \
+    dpkg-deb --fsys-tarfile nvidia-l4t-3d-core_*.deb \
+      | tar -x -C /output ./usr/lib/aarch64-linux-gnu/nvidia/libnvidia-ptxjitcompiler.so.580.00 && \
+    rm nvidia-l4t-3d-core_*.deb
 # NVIDIA's licence goes with the binaries (clause 1.1(d) of the Tegra Software License
 # Agreement). The next line removes /usr/share, so the licence is saved first.
 RUN mkdir -p /licence && \

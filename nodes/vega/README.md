@@ -20,7 +20,8 @@ check can fail.
 The Tegra Software License Agreement is in the image at `/usr/share/licenses/nvidia-l4t/`. Clause
 1.1(d) of the Agreement allows distribution for use with an OSI-licensed kernel when the binaries
 are not modified and the Agreement goes with them. `test-image.sh` checks that the licence is there,
-and that each regular file of the packages `nvidia-l4t-core`, `-cuda` and `-nvml` (38.4.0-20251230160601)
+and that each regular file of the packages `nvidia-l4t-core`, `-cuda` and `-nvml` (38.4.0-20251230160601),
+and `libnvidia-ptxjitcompiler.so.580.00` (the only file taken from `nvidia-l4t-3d-core`),
 in `/usr/lib/aarch64-linux-gnu/nvidia` and `/usr/sbin` has the SHA-256 listed in `nvidia-l4t-files.sha256`.
 `test-image-negative.sh` proves that each of these checks can fail.
 

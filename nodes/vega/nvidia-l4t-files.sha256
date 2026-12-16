@@ -1,4 +1,5 @@
 # SHA-256 of the regular files of the NVIDIA L4T r38.4.0 packages nvidia-l4t-core, -cuda and -nvml (38.4.0-20251230160601),
+# and of libnvidia-ptxjitcompiler.so from nvidia-l4t-3d-core (the only file taken from that package),
 # as the .deb files hold them (the .deb files match the SHA256 lines of repo.download.nvidia.com/jetson/som r38.4 Packages).
 # test-image.sh checks that the image holds each file unmodified (clause 1.1(d) of the Tegra Software License Agreement).
 32eac54fc0298ca1012193df5ade4265cb1ac0a3f983e6764c0c0bb8be510644  usr/lib/aarch64-linux-gnu/nvidia/libcuda_instrumentation.so
@@ -17,6 +18,7 @@ e291007319bf82bfcae35c49799adfad6db0caf1be0621eed6646b1bff7d3af7  usr/lib/aarch6
 e2ef948fbc703ac1f27f733d73bd53e2aaba7ac72ffecc1e827b8f80947e9fc6  usr/lib/aarch64-linux-gnu/nvidia/libnvfnetstoredefog.so
 28b7471e0504507fd0aba1e251af738c052dc4f7aea35389685b4b40c74b401c  usr/lib/aarch64-linux-gnu/nvidia/libnvfnetstorehdfx.so
 0fec9cd1a6b56d42b7e1d7249e4d46d03ae3cab6187d20fdb0189a1c652bced2  usr/lib/aarch64-linux-gnu/nvidia/libnvidia-ml.so.1
+dfe8990f231f42cf8743c29d7ac473ab126a8f3f18231315ec4b4b5cbab2a03d  usr/lib/aarch64-linux-gnu/nvidia/libnvidia-ptxjitcompiler.so.580.00
 e6ead0a5689120a1a241adb2a076f041eb50a09f7affae03716cbc7cdca9864d  usr/lib/aarch64-linux-gnu/nvidia/libnvidia-rmapi-tegra.so.580.00
 93daf50d84a3f67aa5e34e27da626edc9ef28719cd067e4d286bfc1a4701bf26  usr/lib/aarch64-linux-gnu/nvidia/libnvidia-tls.so.580.00
 2b1d55c4a05b21e4c8e7d48ee849496d81e9b8a21535896acd940a7317b35877  usr/lib/aarch64-linux-gnu/nvidia/libnvimp.so

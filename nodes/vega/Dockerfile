@@ -268,6 +268,8 @@ RUN systemctl disable nv-graphics.service && rm /etc/systemd/system/nv-graphics.
 # they pin L4T 39.2, add the QSPI firmware update script, and copy display configs (from
 # /opt/nvidia/nv-disp-module-configs) that the r38.4 packages do not ship, so the build fails.
 FROM hadron-extension AS kairos
+# The workflow passes a new VERSION for each build (0.1.0+g<commit>). The Kairos upgrade skips an
+# image that has the version the node already has.
 ARG VERSION=0.1.0
 ARG K0S_VERSION=v1.36.4+k0s.0
 RUN --mount=type=bind,from=quay.io/kairos/kairos-init@sha256:0777266d25e31b653deaaaa084d4e27d98f7a55e82e42f0648e2ba9c756b8664,src=/kairos-init,dst=/kairos-init \

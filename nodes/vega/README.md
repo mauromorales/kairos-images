@@ -32,3 +32,10 @@ helios image does.
 
 **Build.** The workflow `build-kairos-arm64-thor.yaml` builds on an arm64 runner (the kernel build takes hours).
 On a pull request the image gets a tag that expires after 2 days.
+
+**Version.** Each build gets its own Kairos version, `0.1.0+g<first 12 characters of the commit>`, so
+`KAIROS_RELEASE` in `/etc/kairos-release` differs between commits. Build
+metadata does not change the order of versions. Without this, an upgrade to a new build of the
+same version stops at the preflight of `NodeOpUpgrade` with "node is already at v0.1.0". A build
+from the Dockerfile alone (no `VERSION` build argument) still says `0.1.0`: for that one, set
+`force: true` on the `NodeOpUpgrade`.

@@ -47,6 +47,11 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          # Every build gets its own Kairos version: the base is fixed and the commit makes it
+          # new. Build metadata (`+g...`) does not change the order of versions, so an upgrade is
+          # never read as a downgrade. With one version for every build, the preflight of
+          # NodeOpUpgrade says "node is already at v0.1.0" and does nothing.
+          echo "version=0.1.0+g${HEAD_SHA::12}" >> "$GITHUB_OUTPUT"
           if [ -n "$INPUT_TAG" ]; then
             if [ "$GITHUB_REF" != "refs/heads/main" ]; then
               echo "A durable tag can only be pushed from main." >&2; exit 1
@@ -76,6 +81,7 @@ jobs:
           context: nodes/vega
           build-args: |
             JOBS=4
+            VERSION=${{ steps.tag.outputs.version }}
           labels: |
             ${{ steps.tag.outputs.expires != '' && format('quay.expires-after={0}', steps.tag.outputs.expires) || '' }}
           tags: vega:ci

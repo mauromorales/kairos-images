@@ -61,7 +61,8 @@ still answers and redirects straight to 443.
 reservation bound to its MAC on the Deco mesh, and once as a static netplan
 config baked into this image. They must agree (`192.168.68.51`); if they ever
 don't, that is worth investigating, not silently resolving in either
-direction.
+direction. The static config names one DNS server, the LAN resolver
+(`192.168.68.59`): while it is down, this node resolves no unicast DNS names.
 
 ## The two nodes
 
@@ -84,10 +85,11 @@ services:
 - **`nginx`** — a reverse proxy on `:443` (`:80` redirects to it) in front of `doorbell-web`, so the page
   is reachable at `/` on a plain hostname with no port to remember. `/` redirects
   to `/doorbell`, because `doorbell-web` serves nothing at the root. The site
-  matches any hostname (`server_name _`), so pointing a new DNS name at this node
-  needs no image rebuild. Port `8080` still works and is unchanged.
+  matches any hostname (`server_name _`), but the certificate names
+  `doorbell.home.arpa` only, so a browser warns on every other name. Port `8080`
+  still works and is unchanged.
 
-Both share `/usr/local/doorbell/config.json` — a Kairos persistent path, so it
+`doorbell` and `doorbell-web` share `/usr/local/doorbell/config.json` — a Kairos persistent path, so it
 survives reboots and image upgrades. `doorbell-web` writes it; `doorbell` reads
 it on every press.
 

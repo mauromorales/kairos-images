@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 RUN apt-get update && apt-get install -y \
-    # reverse proxy, so the config UI answers on port 80 at /
+    # HTTPS reverse proxy, so the config UI answers on 443 at / (80 redirects)
     nginx \
     # generates the self-signed cert nginx serves over HTTPS, and applies
     # the static netplan config written by cloud-config.yaml

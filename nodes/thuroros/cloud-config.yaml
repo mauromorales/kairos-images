@@ -455,9 +455,9 @@ stages:
             # protects that route only: doorbell-web still binds 0.0.0.0:8080,
             # so the page stays reachable over plain HTTP on that port.
             #
-            # server_name is "_" on purpose. The name this node answers to is a
-            # DNS record that lives outside this repository, and it has changed
-            # before. Matching any name means a rename needs no image rebuild.
+            # server_name is "_" on purpose: nginx answers for any name that
+            # points at this node. The certificate names doorbell.home.arpa
+            # only, so a browser warns on every other name.
             server {
                 listen 80 default_server;
                 listen [::]:80 default_server;
@@ -556,6 +556,8 @@ stages:
                     - to: default
                       via: 192.168.68.1
                   nameservers:
+                    # The LAN resolver only. A public fallback cannot answer
+                    # home.arpa names, and systemd-resolved may stay on it
+                    # after one slow reply from this server.
                     addresses:
                       - 192.168.68.59
-                      - 1.1.1.1

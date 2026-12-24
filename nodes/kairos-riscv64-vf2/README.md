@@ -30,7 +30,7 @@ Not tested: TPM, the k0s image on the board, NVMe on the final build, boot time.
 build (cross-compiled, not under QEMU). Published to
 `quay.io/mauromorales/kairos-riscv64`, tagged `ubuntu-24.04-standard-riscv64-visionfive2-<version>-<k3s|k0s>v<version>`, by
 [`build-kairos-riscv64-vf2.yaml`](../../.github/workflows/build-kairos-riscv64-vf2.yaml).
-A manual run of that workflow with `release_version` set also builds a live ISO
+A push of the tag `riscv64-v<version>`, or a manual run of that workflow with `release_version` set, also builds a live ISO
 and creates one draft GitHub Release per image, `kairos-riscv64-vf2-<k3s|k0s>-v<version>`.
 For the stock Ubuntu kernel without HDMI, use the generic image in
 [`../kairos-riscv64`](../kairos-riscv64), or build your own with `kairos-init`.

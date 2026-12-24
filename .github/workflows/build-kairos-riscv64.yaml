@@ -7,13 +7,18 @@ name: 'Build Kairos riscv64 image'
 # instead. See nodes/kairos-riscv64/README.md for the full story, including
 # why AuroraBoot is built from source rather than pulled as a container.
 #
-# Push/PR just validates the build. Publishing an ISO to a GitHub Release is
-# a manual workflow_dispatch step, not tied to a tag push -- this node is
-# experimental and the release should be a deliberate action, not automatic.
+# Push/PR builds the image and boots it in QEMU. A release is a push of the
+# tag riscv64-v<version> (or a manual run with release_version): it builds,
+# boots, then publishes. The tag is a trigger only, never a release name: the
+# release is created as a draft named kairos-riscv64-v<version>, so publishing
+# it cannot start another run. docs/riscv64-release-pipeline.md has the whole
+# pipeline.
 on:
   push:
     branches:
       - 'main'
+    tags:
+      - 'riscv64-v*'
     paths:
       - 'nodes/kairos-riscv64/**'
       - '.github/workflows/build-kairos-riscv64.yaml'
@@ -24,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Version to publish as a GitHub Release (e.g. 0.1.0). Leave empty to just build without publishing.'
+        description: 'Version to publish as a draft GitHub Release (e.g. 0.1.0). Leave empty to just build and test.'
         required: false
         type: string
 
@@ -79,9 +84,12 @@ jobs:
 
       - name: Determine version
         id: version
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version || (startsWith(github.ref, 'refs/tags/riscv64-v') && replace(github.ref_name, 'riscv64-v', '') || '') }}
         run: |
-          if [ -n "${{ inputs.release_version }}" ]; then
-            echo "value=${{ inputs.release_version }}" >> "$GITHUB_OUTPUT"
+          if [ -n "$RELEASE_VERSION" ]; then
+            echo "value=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+            echo "release=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           else
             echo "value=0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
@@ -216,6 +224,15 @@ jobs:
           sha256sum "$raw_file" | tee "${raw_file}.sha256"
           echo "path=$raw_file" >> "$GITHUB_OUTPUT"
 
+      # Boot the raw image in QEMU and check that it reaches a login prompt
+      # (the recovery system). A failure here stops the run before anything
+      # is pushed to Quay or released. The ISO is not booted: the raw image
+      # is built from the same container image.
+      - name: Boot test (QEMU riscv64)
+        run: |
+          sudo apt-get install -y --no-install-recommends qemu-system-misc qemu-utils qemu-efi-riscv64
+          nodes/kairos-riscv64/test/qemu-boot.sh "${{ steps.raw.outputs.path }}" 2400
+
       # The raw image routinely runs past GitHub's 2 GiB release-asset limit,
       # so it isn't attached to the release like the ISO is. It's published
       # as a scratch OCI artifact on Quay instead (the same shape
@@ -229,7 +246,7 @@ jobs:
       # step (mauromorales/homelab#43), this one is pure distribution, and a
       # multi-GB push on every push/PR validation run would be pure waste.
       - name: Push RAW artifact to Quay
-        if: ${{ inputs.release_version != '' }}
+        if: ${{ steps.version.outputs.release != '' }}
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -241,7 +258,7 @@ jobs:
             ARTIFACT=${{ steps.raw.outputs.path }}
 
       - name: Upload build artifact
-        if: ${{ inputs.release_version == '' }}
+        if: ${{ steps.version.outputs.release == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: kairos-riscv64-iso-sha256
@@ -249,11 +266,11 @@ jobs:
           retention-days: 7
 
       - name: Publish GitHub Release
-        if: ${{ inputs.release_version != '' }}
+        if: ${{ steps.version.outputs.release != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${{ inputs.release_version }}"
+          version="${{ steps.version.outputs.release }}"
           tag="kairos-riscv64-v${version}"
           kairos="$(grep -oP '^ARG KAIROS_VERSION=\K.*' nodes/kairos-riscv64/kairos.Dockerfile)"
           KUBERNETES_VERSION="${{ steps.artifact.outputs.name }}"

@@ -424,6 +424,11 @@ stages:
         # /etc/ssl/certs among the ssl paths is persisted, not /etc/ssl/private.)
         # A rebuild or a re-flash makes a new one.
         #
+        # The life is 10 years on purpose. The Pi has no battery clock, so the
+        # date at first boot can be years old, and a short certificate could
+        # start out expired. Apple devices accept at most 825 days, so they
+        # may refuse to trust this one.
+        #
         # Whoever wants other machines to stop warning about this cert reads
         # it back off the Pi (/usr/local/doorbell/tls/doorbell.home.arpa.crt) and adds
         # it to those machines' trust stores by hand, the same one-time step
@@ -438,7 +443,8 @@ stages:
                 -keyout $TLS/doorbell.home.arpa.key \
                 -out $TLS/doorbell.home.arpa.crt \
                 -subj "/CN=doorbell.home.arpa" \
-                -addext "subjectAltName=DNS:doorbell.home.arpa"
+                -addext "subjectAltName=DNS:doorbell.home.arpa" \
+                -addext "extendedKeyUsage=serverAuth"
             )
             chmod 644 $TLS/doorbell.home.arpa.crt
           fi
@@ -449,8 +455,8 @@ stages:
           owner: 0
           group: 0
           content: |
-            # doorbell-web listens on :8080 and answers only on /doorbell. This
-            # proxy puts it at / on 443 over HTTPS, so the node is reachable by
+            # doorbell-web listens on :8080 and serves the page at / and
+            # /doorbell. This proxy puts it on 443 over HTTPS, so the node is reachable by
             # a plain hostname with no port and no path to remember. HTTPS here
             # protects that route only: doorbell-web still binds 0.0.0.0:8080,
             # so the page stays reachable over plain HTTP on that port.
@@ -474,8 +480,7 @@ stages:
                 ssl_certificate     /usr/local/doorbell/tls/doorbell.home.arpa.crt;
                 ssl_certificate_key /usr/local/doorbell/tls/doorbell.home.arpa.key;
 
-                # doorbell-web returns 404 for /, so send the bare hostname to the
-                # page that does exist rather than showing an error.
+                # Send the bare hostname to /doorbell, so the page has one URL.
                 location = / {
                     return 302 /doorbell;
                 }

@@ -84,7 +84,7 @@ services:
   `family` groups and change the message text without rebuilding the image.
 - **`nginx`** — a reverse proxy on `:443` (`:80` redirects to it) in front of `doorbell-web`, so the page
   is reachable at `/` on a plain hostname with no port to remember. `/` redirects
-  to `/doorbell`, because `doorbell-web` serves nothing at the root. The site
+  to `/doorbell`, so the page has one URL. The site
   matches any hostname (`server_name _`), but the certificate names
   `doorbell.home.arpa` only, so a browser warns on every other name. Port `8080`
   still works and is unchanged.
@@ -168,5 +168,7 @@ with no username is meaningless.
   outage cannot freeze the button handler either.
 - **Deployment:** changes to `cloud-config.yaml` trigger an image rebuild
   ([`build-thuroros.yaml`](../../.github/workflows/build-thuroros.yaml)); the
-  new image is flashed or upgraded onto the Pi. Releases are cut by tagging
+  new image is flashed onto the Pi. An upgrade alone is not enough: it keeps the
+  cloud-config the node already has, so copy the new one to `/oem` by hand, or
+  re-flash. Releases are cut by tagging
   (see [`release.yaml`](../../.github/workflows/release.yaml)).

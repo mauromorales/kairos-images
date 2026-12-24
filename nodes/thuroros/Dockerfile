@@ -23,8 +23,8 @@ RUN apt-get update && apt-get install -y \
 RUN apt-get update && apt-get install -y \
     # HTTPS reverse proxy, so the config UI answers on 443 at / (80 redirects)
     nginx \
-    # generates the self-signed cert nginx serves over HTTPS, and applies
-    # the static netplan config written by cloud-config.yaml
+    # openssl makes the self-signed cert nginx serves over HTTPS. netplan.io
+    # applies the static netplan config written by cloud-config.yaml
     openssl \
     netplan.io \
     && rm -rf /var/lib/apt/lists/*

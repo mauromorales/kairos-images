@@ -1,11 +1,11 @@
-# Who owns each path. `noj merge` reads this file from the default branch.
+# Who owns each path. The merge gate reads this file from the default branch.
 # An agent file needs a review record from a session that made no commit of
 # the pull request. A human file needs Mauro's approval at the head commit.
 # A path that no rule names is human. The last matching rule wins.
 # A change to this file is never merged by a lane, whatever it says.
 #
-# Lanes merge everything except the rules of the system: agent guidance,
-# hooks, CI workflows, policy and decision records.
+# Lanes merge everything except the rules of the system (agent guidance,
+# hooks, CI workflows, policy, decision records) and public text.
 version: 1
 default: human
 rules:
@@ -38,4 +38,8 @@ rules:
   - path: "**/CLAUDE.local.md"
     owner: human
   - path: "**/GEMINI.md"
+    owner: human
+  - path: "**/README.md"
+    owner: human
+  - path: "LICENSE"
     owner: human

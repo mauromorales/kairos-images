@@ -5,7 +5,8 @@
 # A change to this file is never merged by a lane, whatever it says.
 #
 # Lanes merge everything except the rules of the system (agent guidance,
-# hooks, CI workflows, policy, decision records) and public text.
+# hooks, CI workflows, policy, decision records), public text, and the
+# files whose merge publishes an image.
 version: 1
 default: human
 rules:
@@ -42,4 +43,6 @@ rules:
   - path: "**/README.md"
     owner: human
   - path: "LICENSE"
+    owner: human
+  - path: "nodes/kairos-riscv64-vf2/**"
     owner: human

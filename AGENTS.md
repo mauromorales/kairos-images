@@ -41,9 +41,10 @@ Each image lives in `nodes/<name>/` and follows the same shape:
 `kairos-riscv64` doesn't fit the release pattern: `kairos-io/kairos-factory-action`
 hard-rejects any arch other than amd64/arm64, so it can't go through
 `release.yaml`'s factory-based pipeline at all. It has its own
-`build-kairos-riscv64.yaml`, which validates on push/PR like every other image
-but only publishes a GitHub Release (not a `quay.io` image) when manually
-triggered with a version input — see `nodes/kairos-riscv64/README.md`.
+`build-kairos-riscv64.yaml`, which validates on push/PR like every other image,
+boots the raw image in QEMU, and releases from a `riscv64-v<version>` tag or a
+manual run with a version input. The pipeline is defined in
+`docs/riscv64-release-pipeline.md`; see also `nodes/kairos-riscv64/README.md`.
 
 `kairos-rpi5` is further along the same road: `kairos-init` has no `rpi5`
 model at all yet (only `rpi3`/`rpi4`), so this isn't just outside the

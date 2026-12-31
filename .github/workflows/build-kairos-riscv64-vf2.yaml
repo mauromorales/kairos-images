@@ -4,8 +4,9 @@ name: 'Build Kairos riscv64 VisionFive 2 images'
 # cross-compiles on the runner; the image stage runs under QEMU. Pushes to
 # quay.io only from main; pull requests just validate the build.
 #
-# A release is a manual workflow_dispatch with release_version set (for
-# example 0.1.0). It builds and pushes both images, makes a live ISO from each
+# A release is a push of the tag riscv64-v<version>, or a manual
+# workflow_dispatch with release_version set (for example 0.1.0). The same
+# tag starts the generic workflow, so one tag releases both images. It builds and pushes both images, makes a live ISO from each
 # with AuroraBoot, and creates one DRAFT GitHub Release per image, named
 # kairos-riscv64-vf2-k3s-v<version> and kairos-riscv64-vf2-k0s-v<version>.
 # Nothing is public until a draft is published by hand.
@@ -13,6 +14,8 @@ on:
   push:
     branches:
       - 'main'
+    tags:
+      - 'riscv64-v*'
     paths:
       - 'nodes/kairos-riscv64-vf2/**'
       - '.github/workflows/build-kairos-riscv64-vf2.yaml'
@@ -64,9 +67,11 @@ jobs:
       # release notes. Tags are never moved or reused.
       - name: Determine version
         id: version
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version || (startsWith(github.ref, 'refs/tags/riscv64-v') && replace(github.ref_name, 'riscv64-v', '') || '') }}
         run: |
-          if [ -n "${{ inputs.release_version }}" ]; then
-            echo "value=${{ inputs.release_version }}" >> "$GITHUB_OUTPUT"
+          if [ -n "$RELEASE_VERSION" ]; then
+            echo "value=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           else
             echo "value=0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
@@ -90,7 +95,7 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
 
   release:
-    if: ${{ inputs.release_version != '' }}
+    if: ${{ inputs.release_version != '' || startsWith(github.ref, 'refs/tags/riscv64-v') }}
     needs: build
     runs-on: ubuntu-24.04
     strategy:
@@ -102,7 +107,7 @@ jobs:
           - distro: k0s
             version: '1.36.4'
     env:
-      VERSION: ${{ inputs.release_version }}
+      VERSION: ${{ inputs.release_version || (startsWith(github.ref, 'refs/tags/riscv64-v') && replace(github.ref_name, 'riscv64-v', '') || '') }}
       DISTRO: ${{ matrix.distro }}
       DISTRO_VERSION: ${{ matrix.version }}
     steps:

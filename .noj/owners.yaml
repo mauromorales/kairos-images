@@ -1,0 +1,35 @@
+# Who owns each path. `noj merge` reads this file from the default branch.
+# An agent file needs a review record from a session that made no commit of
+# the pull request. A human file needs Mauro's approval at the head commit.
+# A path that no rule names is human. The last matching rule wins.
+# A change to this file is never merged by a lane, whatever it says.
+#
+# Lanes merge everything except the rules of the system: agent guidance,
+# hooks, CI workflows, policy and decision records.
+version: 1
+default: human
+rules:
+  - path: "**"
+    owner: agent
+  - path: "**/AGENTS.md"
+    owner: human
+  - path: "**/CLAUDE.md"
+    owner: human
+  - path: ".noj/**"
+    owner: human
+  - path: ".claude/**"
+    owner: human
+  - path: ".githooks/**"
+    owner: human
+  - path: ".forgejo/**"
+    owner: human
+  - path: ".github/**"
+    owner: human
+  - path: "skills/**"
+    owner: human
+  - path: "policy/**"
+    owner: human
+  - path: "docs/adr/**"
+    owner: human
+  - path: "docs/rules/**"
+    owner: human

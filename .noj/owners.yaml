@@ -17,7 +17,7 @@ rules:
     owner: human
   - path: ".noj/**"
     owner: human
-  - path: ".claude/**"
+  - path: "**/.claude/**"
     owner: human
   - path: ".githooks/**"
     owner: human
@@ -25,11 +25,17 @@ rules:
     owner: human
   - path: ".github/**"
     owner: human
-  - path: "skills/**"
+  - path: "**/skills/**"
     owner: human
   - path: "policy/**"
     owner: human
   - path: "docs/adr/**"
     owner: human
   - path: "docs/rules/**"
+    owner: human
+  - path: "**/.mcp.json"
+    owner: human
+  - path: "**/CLAUDE.local.md"
+    owner: human
+  - path: "**/GEMINI.md"
     owner: human
